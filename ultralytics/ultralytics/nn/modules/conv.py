@@ -23,6 +23,8 @@ __all__ = (
     "Index",
     "LightConv",
     "RepConv",
+    "SPDConv",
+    "SpaceToDepth",
     "SpatialAttention",
 )
 
@@ -87,6 +89,33 @@ class Conv(nn.Module):
             (torch.Tensor): Output tensor.
         """
         return self.act(self.conv(x))
+
+
+class SpaceToDepth(nn.Module):
+    """Rearrange spatial blocks into channel dimension."""
+
+    def __init__(self, block_size=2):
+        """Initialize SpaceToDepth with a spatial downsampling block size."""
+        super().__init__()
+        self.block_size = block_size
+
+    def forward(self, x):
+        """Apply space-to-depth transform."""
+        return torch.nn.functional.pixel_unshuffle(x, self.block_size)
+
+
+class SPDConv(nn.Module):
+    """Space-to-depth followed by a standard convolution."""
+
+    def __init__(self, c1, c2, k=3, s=1, p=None, g=1, act=True):
+        """Initialize SPDConv. SpaceToDepth performs the downsampling; Conv keeps stride 1."""
+        super().__init__()
+        self.s2d = SpaceToDepth(2)
+        self.conv = Conv(c1 * 4, c2, k, 1, p, g, act=act)
+
+    def forward(self, x):
+        """Apply space-to-depth transform followed by convolution."""
+        return self.conv(self.s2d(x))
 
 
 class Conv2(Conv):

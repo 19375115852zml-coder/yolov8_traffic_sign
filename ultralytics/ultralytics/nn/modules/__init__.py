@@ -74,6 +74,8 @@ from .conv import (
     Index,
     LightConv,
     RepConv,
+    SPDConv,
+    SpaceToDepth,
     SpatialAttention,
 )
 from .head import (
@@ -171,12 +173,14 @@ __all__ = (
     "RTDETRDecoder",
     "RepC3",
     "RepConv",
+    "SPDConv",
     "RepNCSPELAN4",
     "RepVGGDW",
     "ResNetLayer",
     "SCDown",
     "Segment",
     "Segment26",
+    "SpaceToDepth",
     "SpatialAttention",
     "TorchVision",
     "TransformerBlock",

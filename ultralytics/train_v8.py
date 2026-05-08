@@ -5,8 +5,9 @@ import argparse
 from ultralytics import YOLO
 
 def main(opt):
-    model_path = opt.weights if opt.weights else opt.cfg
-    model = YOLO(model_path)
+    model = YOLO(opt.cfg)
+    if opt.weights:
+        model.load(opt.weights)
 
     model.info()
 
@@ -25,7 +26,8 @@ def main(opt):
 
 def parse_opt(known=False):
     parser = argparse.ArgumentParser()
-    parser.add_argument('--cfg', type=str, default='ultralytics/cfg/models/v8/yolov8.yaml', help='initial weights path')
+    parser.add_argument('--cfg', '--model', dest='cfg', type=str, default='ultralytics/cfg/models/v8/yolov8.yaml',
+                        help='model yaml path')
     parser.add_argument('--weights', type=str, default='ultralytics/yolov8n.pt', help='pretrained weights path')
     parser.add_argument('--data', type=str, default='autodl-tmp/mydata/YOLOv8_TT100K.yaml', help='dataset yaml path')
     parser.add_argument('--epochs', type=int, default=300, help='number of epochs')
