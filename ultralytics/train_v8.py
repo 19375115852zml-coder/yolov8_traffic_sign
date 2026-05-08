@@ -1,0 +1,45 @@
+import argparse
+
+# sys.path.append('/root/ultralyticsPro/') # Path 以Autodl为例
+
+from ultralytics import YOLO
+
+def main(opt):
+    model_path = opt.weights if opt.weights else opt.cfg
+    model = YOLO(model_path)
+
+    model.info()
+
+    results = model.train(data=opt.data,  # 训练参数均可以重新设置
+                          epochs=opt.epochs,
+                          imgsz=opt.imgsz,
+                          workers=opt.workers,
+                          batch=opt.batch,
+                          device=opt.device,
+                          project=opt.project,
+                          name=opt.name,
+                          save=True,
+                          save_period=opt.save_period,
+                          plots=True,
+                          )
+
+def parse_opt(known=False):
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--cfg', type=str, default='ultralytics/cfg/models/v8/yolov8.yaml', help='initial weights path')
+    parser.add_argument('--weights', type=str, default='ultralytics/yolov8n.pt', help='pretrained weights path')
+    parser.add_argument('--data', type=str, default='autodl-tmp/mydata/YOLOv8_TT100K.yaml', help='dataset yaml path')
+    parser.add_argument('--epochs', type=int, default=300, help='number of epochs')
+    parser.add_argument('--imgsz', type=int, default=640, help='train image size')
+    parser.add_argument('--workers', type=int, default=8, help='number of dataloader workers')
+    parser.add_argument('--batch', type=int, default=2, help='batch size')
+    parser.add_argument('--device', type=str, default='', help='cuda device, i.e. 0 or cpu')
+    parser.add_argument('--project', type=str, default='runs/TT100K_baseline', help='save results to project/name')
+    parser.add_argument('--name', type=str, default='yolov8n', help='experiment name')
+    parser.add_argument('--save-period', type=int, default=10, help='save checkpoint every x epochs, disabled if -1')
+
+    opt = parser.parse_known_args()[0] if known else parser.parse_args()
+    return opt
+
+if __name__ == "__main__":
+    opt = parse_opt()
+    main(opt)
