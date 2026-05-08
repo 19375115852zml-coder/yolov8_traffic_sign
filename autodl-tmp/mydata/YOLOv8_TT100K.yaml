@@ -1,0 +1,78 @@
+# YOLOv5 🚀 by Ultralytics, GPL-3.0 license
+# COCO128 dataset https://www.kaggle.com/ultralytics/coco128 (first 128 images from COCO train2017) by Ultralytics
+# Example usage: python train.py --data coco128.yaml
+# parent
+# ├── yolov5
+# └── datasets
+#     └── coco128  ← downloads here (7 MB)
+
+
+# Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ..]
+
+# train: /kaggle/working/ultralytics/mydata/images/train  # train images (relative to 'path') 128 images
+# val: /kaggle/working/ultralytics/mydata/images/val  # val images (relative to 'path') 128 images
+# test:  # test images (optional)
+# nc: 50
+# # Classes
+# names: ['pl80', 'p6', 'ph', 'w', 'pa', 'p27', 'i5', 'p1', 'il70', 'p5', 'pm', 'p19', 'ip', 'p11', 'p13', 'p26', 'i2', 'pn', 'p10', 'p23', 'pbp', 'p3', 'p12', 
+#           'pne', 'i4', 'pb', 'pg', 'pr','pl5','pl10', 'pl15','pl20','pl25','pl30','pl35','pl40','pl50','pl60','pl65','pl70','pl90','pl100','pl110',
+#           'pl120','il50','il60','il80','il90','il100','il110']
+path: autodl-tmp/mydata
+
+train: images/train
+val: images/val
+test:
+
+nc: 50
+
+names:
+  0: pl80
+  1: p6
+  2: ph
+  3: w
+  4: pa
+  5: p27
+  6: i5
+  7: p1
+  8: il70
+  9: p5
+  10: pm
+  11: p19
+  12: ip
+  13: p11
+  14: p13
+  15: p26
+  16: i2
+  17: pn
+  18: p10
+  19: p23
+  20: pbp
+  21: p3
+  22: p12
+  23: pne
+  24: i4
+  25: pb
+  26: pg
+  27: pr
+  28: pl5
+  29: pl10
+  30: pl15
+  31: pl20
+  32: pl25
+  33: pl30
+  34: pl35
+  35: pl40
+  36: pl50
+  37: pl60
+  38: pl65
+  39: pl70
+  40: pl90
+  41: pl100
+  42: pl110
+  43: pl120
+  44: il50
+  45: il60
+  46: il80
+  47: il90
+  48: il100
+  49: il110  
