@@ -4,6 +4,18 @@ import argparse
 
 from ultralytics import YOLO
 
+
+def str2bool(v):
+    if isinstance(v, bool):
+        return v
+    v = v.lower()
+    if v in {'true', '1', 'yes', 'y'}:
+        return True
+    if v in {'false', '0', 'no', 'n'}:
+        return False
+    raise argparse.ArgumentTypeError('Boolean value expected.')
+
+
 def main(opt):
     model = YOLO(opt.cfg)
     if opt.weights:
@@ -19,6 +31,7 @@ def main(opt):
                           device=opt.device,
                           project=opt.project,
                           name=opt.name,
+                          amp=opt.amp,
                           save=True,
                           save_period=opt.save_period,
                           plots=True,
@@ -38,6 +51,7 @@ def parse_opt(known=False):
     parser.add_argument('--project', type=str, default='runs/TT100K_baseline', help='save results to project/name')
     parser.add_argument('--name', type=str, default='yolov8n', help='experiment name')
     parser.add_argument('--save-period', type=int, default=10, help='save checkpoint every x epochs, disabled if -1')
+    parser.add_argument('--amp', type=str2bool, default=True, help='enable Automatic Mixed Precision training')
 
     opt = parser.parse_known_args()[0] if known else parser.parse_args()
     return opt
