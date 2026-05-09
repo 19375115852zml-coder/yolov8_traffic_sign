@@ -31,10 +31,11 @@ def main(opt):
                           device=opt.device,
                           project=opt.project,
                           name=opt.name,
-                          amp=opt.amp,
                           save=True,
                           save_period=opt.save_period,
                           plots=True,
+                          amp=True,
+                          cache=True,
                           )
 
 def parse_opt(known=False):
