@@ -205,6 +205,7 @@ CFG_FRACTION_KEYS = frozenset(
         "copy_paste",
         "conf",
         "iou",
+        "inner_ratio",
         "fraction",
         "multi_scale",
     }

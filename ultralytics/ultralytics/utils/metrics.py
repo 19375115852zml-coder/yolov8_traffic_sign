@@ -147,6 +147,42 @@ def bbox_iou(
     return iou  # IoU
 
 
+def bbox_inner_iou(
+    box1: torch.Tensor,
+    box2: torch.Tensor,
+    xywh: bool = True,
+    GIoU: bool = False,
+    DIoU: bool = False,
+    CIoU: bool = False,
+    ratio: float = 0.7,
+    eps: float = 1e-7,
+) -> torch.Tensor:
+    """Calculate Inner-IoU by shrinking boxes around their centers before IoU calculation."""
+    if ratio <= 0:
+        raise ValueError(f"'ratio={ratio}' must be greater than 0 for bbox_inner_iou.")
+
+    if xywh:
+        x1, y1, w1, h1 = box1.chunk(4, -1)
+        x2, y2, w2, h2 = box2.chunk(4, -1)
+    else:
+        b1_x1, b1_y1, b1_x2, b1_y2 = box1.chunk(4, -1)
+        b2_x1, b2_y1, b2_x2, b2_y2 = box2.chunk(4, -1)
+        x1, y1 = (b1_x1 + b1_x2) / 2, (b1_y1 + b1_y2) / 2
+        x2, y2 = (b2_x1 + b2_x2) / 2, (b2_y1 + b2_y2) / 2
+        w1, h1 = b1_x2 - b1_x1, b1_y2 - b1_y1
+        w2, h2 = b2_x2 - b2_x1, b2_y2 - b2_y1
+
+    w1_inner, h1_inner = w1 * ratio, h1 * ratio
+    w2_inner, h2_inner = w2 * ratio, h2 * ratio
+    box1_inner = torch.cat(
+        (x1 - w1_inner / 2, y1 - h1_inner / 2, x1 + w1_inner / 2, y1 + h1_inner / 2), dim=-1
+    )
+    box2_inner = torch.cat(
+        (x2 - w2_inner / 2, y2 - h2_inner / 2, x2 + w2_inner / 2, y2 + h2_inner / 2), dim=-1
+    )
+    return bbox_iou(box1_inner, box2_inner, xywh=False, GIoU=GIoU, DIoU=DIoU, CIoU=CIoU, eps=eps)
+
+
 def mask_iou(mask1: torch.Tensor, mask2: torch.Tensor, eps: float = 1e-7) -> torch.Tensor:
     """Calculate masks IoU.
 

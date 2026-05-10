@@ -14,7 +14,7 @@ from ultralytics.utils.ops import crop_mask, xywh2xyxy, xyxy2xywh
 from ultralytics.utils.tal import RotatedTaskAlignedAssigner, TaskAlignedAssigner, dist2bbox, dist2rbox, make_anchors
 from ultralytics.utils.torch_utils import autocast
 
-from .metrics import bbox_iou, probiou
+from .metrics import bbox_inner_iou, bbox_iou, probiou
 from .tal import bbox2dist, rbox2dist
 
 
@@ -109,10 +109,14 @@ class DFLoss(nn.Module):
 class BboxLoss(nn.Module):
     """Criterion class for computing training losses for bounding boxes."""
 
-    def __init__(self, reg_max: int = 16):
+    def __init__(self, reg_max: int = 16, iou_type: str = "ciou", inner_ratio: float = 0.7):
         """Initialize the BboxLoss module with regularization maximum and DFL settings."""
         super().__init__()
         self.dfl_loss = DFLoss(reg_max) if reg_max > 1 else None
+        self.iou_type = iou_type.lower()
+        self.inner_ratio = inner_ratio
+        if self.iou_type not in {"ciou", "inner_ciou"}:
+            raise ValueError(f"Unsupported iou_type='{iou_type}'. Valid values are 'ciou' and 'inner_ciou'.")
 
     def forward(
         self,
@@ -128,7 +132,9 @@ class BboxLoss(nn.Module):
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Compute IoU and DFL losses for bounding boxes."""
         weight = target_scores.sum(-1)[fg_mask].unsqueeze(-1)
-        iou = bbox_iou(pred_bboxes[fg_mask], target_bboxes[fg_mask], xywh=False, CIoU=True)
+        iou_fn = bbox_inner_iou if self.iou_type == "inner_ciou" else bbox_iou
+        iou_kwargs = {"ratio": self.inner_ratio} if self.iou_type == "inner_ciou" else {}
+        iou = iou_fn(pred_bboxes[fg_mask], target_bboxes[fg_mask], xywh=False, CIoU=True, **iou_kwargs)
         loss_iou = ((1.0 - iou) * weight).sum() / target_scores_sum
 
         # DFL loss
@@ -362,7 +368,11 @@ class v8DetectionLoss:
             stride=self.stride.tolist(),
             topk2=tal_topk2,
         )
-        self.bbox_loss = BboxLoss(m.reg_max).to(device)
+        self.bbox_loss = BboxLoss(
+            m.reg_max,
+            iou_type=getattr(h, "iou_type", "ciou"),
+            inner_ratio=float(getattr(h, "inner_ratio", 0.7)),
+        ).to(device)
         self.proj = torch.arange(m.reg_max, dtype=torch.float, device=device)
 
     def preprocess(self, targets: torch.Tensor, batch_size: int, scale_tensor: torch.Tensor) -> torch.Tensor:

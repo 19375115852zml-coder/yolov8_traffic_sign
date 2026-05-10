@@ -36,6 +36,8 @@ def main(opt):
                           plots=True,
                           amp=True,
                           cache=True,
+                          iou_type=opt.iou_type,
+                          inner_ratio=opt.inner_ratio,
                           )
 
 def parse_opt(known=False):
@@ -53,6 +55,10 @@ def parse_opt(known=False):
     parser.add_argument('--name', type=str, default='yolov8n', help='experiment name')
     parser.add_argument('--save-period', type=int, default=10, help='save checkpoint every x epochs, disabled if -1')
     parser.add_argument('--amp', type=str2bool, default=True, help='enable Automatic Mixed Precision training')
+    parser.add_argument('--iou_type', type=str, default='ciou', choices=('ciou', 'inner_ciou'),
+                        help='bbox regression IoU type')
+    parser.add_argument('--inner_ratio', type=float, default=0.7,
+                        help='inner box scale ratio used when --iou_type inner_ciou')
 
     opt = parser.parse_known_args()[0] if known else parser.parse_args()
     return opt
